@@ -1,0 +1,834 @@
+/**
+ * ============================================================================
+ * RED MUNICIPAL DE SALUD COMUNITARIA - SALUD AL DÍA
+ * Lógica interactiva pura (Vanilla JS, sin dependencias externas)
+ * Cubre: Accesibilidad, Toasts, IA Simulada en 3 pantallas, Wizard P1,
+ * Comparador Familiar + Descarga de Carné P2, y Orientador Juvenil P3.
+ * ============================================================================
+ */
+
+document.addEventListener("DOMContentLoaded", () => {
+  initGlobalControls();
+
+  const currentPage = document.body.dataset.page;
+  if (currentPage === "index") {
+    initScreen1Booking();
+  } else if (currentPage === "pantalla2") {
+    initScreen2Family();
+  } else if (currentPage === "pantalla3") {
+    initScreen3Youth();
+  }
+});
+
+/* ============================================================================
+   1. UTILIDADES GLOBALES: TOASTS, TAMAÑO DE TEXTO, NAVEGACIÓN E INTERRUPTOR IA
+   ============================================================================ */
+function showToast(message) {
+  const container = document.getElementById("toast-container");
+  if (!container) return;
+
+  const toast = document.createElement("div");
+  toast.className = "toast";
+  toast.setAttribute("role", "status");
+  toast.textContent = message;
+  container.appendChild(toast);
+
+  setTimeout(() => {
+    toast.style.opacity = "0";
+    toast.style.transition = "opacity 0.25s ease";
+    setTimeout(() => toast.remove(), 260);
+  }, 3400);
+}
+
+function initGlobalControls() {
+  // Botón Atrás (Heurística 3)
+  const btnBack = document.getElementById("btn-back");
+  if (btnBack) {
+    btnBack.addEventListener("click", () => {
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.location.href = "index.html";
+      }
+    });
+  }
+
+  // Ajuste de tamaño de texto (Heurística 7: Flexibilidad de uso)
+  const savedScale = localStorage.getItem("salud_font_scale");
+  const fontBtns = document.querySelectorAll(".font-btn");
+
+  const applyFontScale = (scale, notify = false) => {
+    document.documentElement.style.setProperty("--font-scale", scale);
+    localStorage.setItem("salud_font_scale", scale);
+    fontBtns.forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.scale === String(scale));
+    });
+    if (notify) {
+      showToast(`Tamaño de texto ajustado (${Math.round(Number(scale) * 100)}%).`);
+    }
+  };
+
+  if (savedScale) {
+    applyFontScale(savedScale, false);
+  }
+
+  fontBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      applyFontScale(btn.dataset.scale, true);
+    });
+  });
+
+  // Interruptor universal para desactivar/activar IA en cada pantalla
+  const aiToggle = document.getElementById("ai-toggle");
+  const aiBody = document.getElementById("ai-body");
+  const aiDisabledMsg = document.getElementById("ai-disabled-msg");
+
+  if (aiToggle && aiBody && aiDisabledMsg) {
+    aiToggle.addEventListener("change", () => {
+      const enabled = aiToggle.checked;
+      aiBody.hidden = !enabled;
+      aiDisabledMsg.hidden = enabled;
+      showToast(enabled ? "✦ Asistente IA activado." : "Asistente IA desactivado.");
+    });
+  }
+
+  // Botones desplegables "¿Por qué?" en las 3 pantallas
+  document.querySelectorAll(".btn-ai-why").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const targetId = btn.getAttribute("aria-controls");
+      const panel = document.getElementById(targetId);
+      if (!panel) return;
+      const isExpanded = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!isExpanded));
+      panel.hidden = isExpanded;
+    });
+  });
+}
+
+/* ============================================================================
+   2. PANTALLA 1 (index.html): PERSONAS CON POCO TIEMPO LIBRE + IA POR VOZ
+   ============================================================================ */
+function initScreen1Booking() {
+  const step1 = document.getElementById("step-1");
+  const step2 = document.getElementById("step-2");
+  const step3 = document.getElementById("step-3");
+  const stepPills = document.querySelectorAll(".step-pill");
+  const progressFill = document.getElementById("wizard-progress-fill");
+  const progressBar = document.getElementById("wizard-progressbar");
+  const stepStatusText = document.getElementById("step-status-text");
+  const stepPercent = document.getElementById("step-percent");
+
+  const selectSpecialty = document.getElementById("select-specialty");
+  const selectCenter = document.getElementById("select-center");
+  const checkReq = document.getElementById("check-req");
+  const reqDynamicText = document.getElementById("req-dynamic-text");
+  const inputDate = document.getElementById("input-date");
+  const slotBtns = document.querySelectorAll(".slot-btn");
+
+  const inputFullname = document.getElementById("input-fullname");
+  const inputDni = document.getElementById("input-dni");
+  const inputPhone = document.getElementById("input-phone");
+  const dniFeedback = document.getElementById("dni-feedback");
+  const phoneFeedback = document.getElementById("phone-feedback");
+  const btnConfirm = document.getElementById("btn-confirm-booking");
+  const duplicateWarning = document.getElementById("duplicate-warning");
+  const confirmedPanel = document.getElementById("booking-confirmed-panel");
+  const bookingForm = document.getElementById("quick-booking-form");
+
+  // Configurar fechas mínimas (Heurística 12: Restricciones)
+  const today = new Date();
+  const tomorrow = new Date(today);
+  tomorrow.setDate(today.getDate() + 1);
+  const formatISO = (d) => d.toISOString().split("T")[0];
+
+  inputDate.min = formatISO(today);
+  inputDate.value = formatISO(tomorrow);
+
+  let selectedTime = "08:15 AM";
+  let maxStepReached = 1;
+  const confirmedBookings = JSON.parse(sessionStorage.getItem("salud_bookings") || "[]");
+
+  // Actualizar requisitos dinámicos según especialidad (Heurística 5)
+  const updateRequirementsText = () => {
+    const spec = selectSpecialty.value;
+    if (spec === "Laboratorio Clínico") {
+      reqDynamicText.textContent = "Requisito: Acudir en ayunas de 8 horas con DNI físico.";
+    } else if (spec === "Odontología") {
+      reqDynamicText.textContent = "Requisito: Higiene bucal previa y DNI vigente 10 min antes.";
+    } else {
+      reqDynamicText.textContent = "Requisito: Presentar DNI físico o digital 10 minutos antes.";
+    }
+  };
+  selectSpecialty.addEventListener("change", updateRequirementsText);
+
+  // Navegación entre pasos (permite regresar a cualquier paso previo)
+  const goToStep = (stepNum) => {
+    step1.hidden = stepNum !== 1;
+    step2.hidden = stepNum !== 2;
+    step3.hidden = stepNum !== 3;
+    confirmedPanel.hidden = true;
+    bookingForm.hidden = false;
+
+    if (stepNum > maxStepReached) maxStepReached = stepNum;
+
+    stepPills.forEach((pill) => {
+      const pStep = Number(pill.dataset.step);
+      pill.classList.toggle("active", pStep === stepNum);
+      pill.disabled = pStep > maxStepReached;
+      if (pStep === stepNum) {
+        pill.setAttribute("aria-current", "step");
+      } else {
+        pill.removeAttribute("aria-current");
+      }
+    });
+
+    const meta = {
+      1: { text: "Paso 1 de 3: Elige servicio y sede", pct: 33 },
+      2: { text: "Paso 2 de 3: Fecha y hora rápida", pct: 66 },
+      3: { text: "Paso 3 de 3: Verifica y confirma", pct: 100 }
+    }[stepNum];
+
+    stepStatusText.textContent = meta.text;
+    stepPercent.textContent = `${meta.pct}%`;
+    progressFill.style.width = `${meta.pct}%`;
+    progressBar.setAttribute("aria-valuenow", String(meta.pct));
+
+    if (stepNum === 3) {
+      updateSummaryAndValidation();
+    }
+  };
+
+  stepPills.forEach((pill) => {
+    pill.addEventListener("click", () => {
+      const target = Number(pill.dataset.step);
+      if (target <= maxStepReached) {
+        goToStep(target);
+      }
+    });
+  });
+
+  document.getElementById("btn-to-step-2").addEventListener("click", () => {
+    if (!checkReq.checked) {
+      showToast("⚠️ Marca la confirmación de requisitos previos para continuar.");
+      checkReq.focus();
+      return;
+    }
+    goToStep(2);
+  });
+
+  document.getElementById("btn-back-to-1").addEventListener("click", () => goToStep(1));
+  document.getElementById("btn-to-step-3").addEventListener("click", () => {
+    if (!inputDate.value) {
+      showToast("⚠️ Selecciona una fecha válida.");
+      inputDate.focus();
+      return;
+    }
+    goToStep(3);
+  });
+  document.getElementById("btn-back-to-2").addEventListener("click", () => goToStep(2));
+
+  // Selección de franja horaria
+  slotBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      slotBtns.forEach((b) => {
+        b.classList.remove("active");
+        b.setAttribute("aria-checked", "false");
+      });
+      btn.classList.add("active");
+      btn.setAttribute("aria-checked", "true");
+      selectedTime = btn.dataset.time;
+    });
+  });
+
+  // Validación en vivo y prevención de citas duplicadas (Heurística 5)
+  const updateSummaryAndValidation = () => {
+    document.getElementById("sum-specialty").textContent = selectSpecialty.value;
+    document.getElementById("sum-center").textContent = selectCenter.value;
+    document.getElementById("sum-datetime").textContent = `${inputDate.value} · ${selectedTime}`;
+
+    const cleanDni = inputDni.value.replace(/\D/g, "");
+    inputDni.value = cleanDni;
+    const cleanPhone = inputPhone.value.replace(/\D/g, "");
+    inputPhone.value = cleanPhone;
+
+    const dniValid = cleanDni.length === 8;
+    const phoneValid = cleanPhone.length === 9;
+    const nameValid = inputFullname.value.trim().length >= 4;
+
+    dniFeedback.textContent = dniValid ? "Formato válido (8 números)." : "Faltan dígitos (requiere 8 números).";
+    dniFeedback.style.color = dniValid ? "var(--color-ok-text)" : "var(--color-err-text)";
+
+    phoneFeedback.textContent = phoneValid ? "Celular válido para SMS." : "Requiere 9 dígitos.";
+    phoneFeedback.style.color = phoneValid ? "var(--color-ok-text)" : "var(--color-err-text)";
+
+    const bookingKey = `${selectSpecialty.value}|${inputDate.value}|${selectedTime}`;
+    const isDuplicate = confirmedBookings.includes(bookingKey);
+    duplicateWarning.hidden = !isDuplicate;
+
+    btnConfirm.disabled = !(dniValid && phoneValid && nameValid && !isDuplicate);
+  };
+
+  [inputFullname, inputDni, inputPhone].forEach((el) => {
+    el.addEventListener("input", updateSummaryAndValidation);
+  });
+
+  // Confirmación final de reserva
+  bookingForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    updateSummaryAndValidation();
+    if (btnConfirm.disabled) return;
+
+    const bookingKey = `${selectSpecialty.value}|${inputDate.value}|${selectedTime}`;
+    confirmedBookings.push(bookingKey);
+    sessionStorage.setItem("salud_bookings", JSON.stringify(confirmedBookings));
+
+    const randomCode = Math.floor(1000 + Math.random() * 9000);
+    document.getElementById("conf-code").textContent = `Código de cita: SAL-${randomCode}`;
+    document.getElementById("conf-details").textContent =
+      `${inputFullname.value} · ${selectSpecialty.value} en ${selectCenter.value} el ${inputDate.value} a las ${selectedTime}.`;
+
+    bookingForm.hidden = true;
+    confirmedPanel.hidden = false;
+    showToast("✅ ¡Cita confirmada con éxito!");
+  });
+
+  document.getElementById("btn-modify-booking").addEventListener("click", () => {
+    goToStep(2);
+    showToast("Puedes modificar el horario o sede.");
+  });
+
+  document.getElementById("btn-new-booking").addEventListener("click", () => {
+    goToStep(1);
+  });
+
+  // --- SIMULACIÓN IA PANTALLA 1: PLANEAMIENTO POR VOZ ---
+  const voicePresets = {
+    medicina: {
+      phrase: "“Medicina general mañana a las 08:15 AM en Sede Centro”",
+      specialty: "Medicina General",
+      center: "Sede Centro (Av. Arequipa 1240)",
+      date: formatISO(tomorrow),
+      time: "08:15 AM"
+    },
+    odonto: {
+      phrase: "“Odontología el viernes a las 12:45 PM en San Borja”",
+      specialty: "Odontología",
+      center: "Policlínico San Borja (Calle 4 #210)",
+      date: formatISO(tomorrow),
+      time: "12:45 PM"
+    },
+    lab: {
+      phrase: "“Laboratorio clínico mañana a las 07:30 AM en Surco”",
+      specialty: "Laboratorio Clínico",
+      center: "Posta Médica Surco (Jr. Caminos 550)",
+      date: formatISO(tomorrow),
+      time: "07:30 AM"
+    }
+  };
+
+  let activeVoiceProposal = null;
+  const voiceTranscript = document.getElementById("voice-transcript");
+  const aiSuggestionBox = document.getElementById("ai-suggestion-box");
+  const aiProposedList = document.getElementById("ai-proposed-list");
+  const aiEditPanel = document.getElementById("ai-edit-panel");
+  const aiEditTime = document.getElementById("ai-edit-time");
+
+  const renderVoiceProposal = (proposal) => {
+    activeVoiceProposal = { ...proposal };
+    voiceTranscript.textContent = `🎙️ Detectado: ${proposal.phrase}`;
+    aiEditTime.value = proposal.time;
+    aiProposedList.innerHTML = `
+      <li><strong>Especialidad:</strong> ${proposal.specialty}</li>
+      <li><strong>Centro:</strong> ${proposal.center}</li>
+      <li><strong>Fecha y hora:</strong> ${proposal.date} · ${proposal.time}</li>
+    `;
+    aiSuggestionBox.hidden = false;
+  };
+
+  document.getElementById("btn-voice-sim").addEventListener("click", () => {
+    const presetKey = document.getElementById("voice-preset").value;
+    voiceTranscript.textContent = "🎙️ Escuchando y procesando intención con IA...";
+    showToast("🎙️ Analizando solicitud de voz...");
+    setTimeout(() => {
+      renderVoiceProposal(voicePresets[presetKey]);
+      showToast("✦ IA generó una propuesta de cita.");
+    }, 550);
+  });
+
+  document.getElementById("voice-preset").addEventListener("change", (e) => {
+    renderVoiceProposal(voicePresets[e.target.value]);
+  });
+
+  document.getElementById("btn-ai-edit").addEventListener("click", () => {
+    aiEditPanel.hidden = !aiEditPanel.hidden;
+  });
+
+  aiEditTime.addEventListener("change", () => {
+    if (!activeVoiceProposal) return;
+    activeVoiceProposal.time = aiEditTime.value;
+    renderVoiceProposal(activeVoiceProposal);
+    showToast("Hora de propuesta IA actualizada.");
+  });
+
+  document.getElementById("btn-ai-accept").addEventListener("click", () => {
+    if (!activeVoiceProposal) return;
+    selectSpecialty.value = activeVoiceProposal.specialty;
+    selectCenter.value = activeVoiceProposal.center;
+    inputDate.value = activeVoiceProposal.date;
+    selectedTime = activeVoiceProposal.time;
+    updateRequirementsText();
+
+    slotBtns.forEach((b) => {
+      const match = b.dataset.time === selectedTime;
+      b.classList.toggle("active", match);
+      b.setAttribute("aria-checked", String(match));
+    });
+
+    maxStepReached = 3;
+    goToStep(3);
+    showToast("✅ Propuesta IA aplicada. Revisa y confirma.");
+  });
+
+  document.getElementById("btn-ai-reject").addEventListener("click", () => {
+    aiSuggestionBox.hidden = true;
+    aiEditPanel.hidden = true;
+    voiceTranscript.textContent = "Sugerencia rechazada. Puedes reservar manualmente abajo.";
+    showToast("Sugerencia IA rechazada.");
+  });
+}
+
+/* ============================================================================
+   3. PANTALLA 2 (pantalla2.html): INTEGRANTES FAMILIARES + COMPARADOR + CARNÉ
+   ============================================================================ */
+function initScreen2Family() {
+  const familyMembers = {
+    elena: {
+      name: "Elena Torres",
+      relation: "Madre",
+      type: "Adulto Mayor",
+      dni: "08451290 · 68 años",
+      treatment: "Control de Hipertensión y Cardiología",
+      availability: "Mañanas (07:30 AM – 11:30 AM)",
+      prefShift: "Mañana",
+      prefSpec: "Cardiología",
+      aiHeadline: "Sugerencia para Elena Torres (Madre):",
+      aiSummary: "Priorizar Cardiología en turno Mañana con consultorio en 1er piso sin escaleras.",
+      aiWhy: "Criterio IA: Cruza el tratamiento activo de hipertensión de Elena con especialistas en adulto mayor y filtra horarios matutinos.",
+      avatarSvg: `<svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Foto ilustrada de Elena Torres">
+        <circle cx="32" cy="32" r="32" fill="#E6F3FB"/>
+        <circle cx="32" cy="24" r="12" fill="#F4C7A1"/>
+        <path d="M18 22c0-9 28-9 28 0-2-5-26-5-28 0z" fill="#D9E2EC"/>
+        <rect x="23" y="21" width="7" height="5" rx="1.5" fill="none" stroke="#1F4E8C" stroke-width="1.8"/>
+        <rect x="34" y="21" width="7" height="5" rx="1.5" fill="none" stroke="#1F4E8C" stroke-width="1.8"/>
+        <path d="M14 56c3-11 33-11 36 0" fill="#1F4E8C"/>
+      </svg>`
+    },
+    mateo: {
+      name: "Mateo Ríos",
+      relation: "Hijo",
+      type: "Pediatría",
+      dni: "78945120 · 7 años",
+      treatment: "Control de Crecimiento y Alergia Respiratoria",
+      availability: "Tardes después del colegio (15:00 – 18:30)",
+      prefShift: "Tarde",
+      prefSpec: "Pediatría",
+      aiHeadline: "Sugerencia para Mateo Ríos (Hijo):",
+      aiSummary: "Priorizar Pediatría en turno Tarde (después de las 15:00) para no perder clases.",
+      aiWhy: "Criterio IA: Detecta edad escolar (7 años) y control respiratorio pediátrico, ajustando turnos vespertinos.",
+      avatarSvg: `<svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Foto ilustrada de Mateo Ríos">
+        <circle cx="32" cy="32" r="32" fill="#E6F3FB"/>
+        <circle cx="32" cy="26" r="11" fill="#F4C7A1"/>
+        <path d="M21 22c2-8 20-8 22 0" fill="#2B3A4A"/>
+        <circle cx="28" cy="25" r="1.6" fill="#1A1A1A"/>
+        <circle cx="36" cy="25" r="1.6" fill="#1A1A1A"/>
+        <path d="M28 30q4 3 8 0" stroke="#1A1A1A" stroke-width="1.8" fill="none"/>
+        <path d="M16 56c3-10 29-10 32 0" fill="#F28C28"/>
+      </svg>`
+    },
+    sofia: {
+      name: "Sofía Ríos",
+      relation: "Cónyuge",
+      type: "Adulto",
+      dni: "43901822 · 36 años",
+      treatment: "Chequeo Preventivo Anual y Nutrición",
+      availability: "Sábados (08:00 AM – 13:00 PM)",
+      prefShift: "Sábado",
+      prefSpec: "Medicina Preventiva",
+      aiHeadline: "Sugerencia para Sofía Ríos (Cónyuge):",
+      aiSummary: "Priorizar Medicina Preventiva en turno Sábado por disponibilidad laboral.",
+      aiWhy: "Criterio IA: Selecciona horarios sabatinos de evaluación integral en una sola visita.",
+      avatarSvg: `<svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Foto ilustrada de Sofía Ríos">
+        <circle cx="32" cy="32" r="32" fill="#E6F3FB"/>
+        <path d="M18 28c0-12 28-12 28 0v14H18V28z" fill="#3B2F2F"/>
+        <circle cx="32" cy="25" r="11" fill="#F4C7A1"/>
+        <circle cx="28" cy="24" r="1.5" fill="#1A1A1A"/>
+        <circle cx="36" cy="24" r="1.5" fill="#1A1A1A"/>
+        <path d="M15 56c3-11 31-11 34 0" fill="#1F4E8C"/>
+      </svg>`
+    }
+  };
+
+  const doctorSchedules = [
+    { id: "s1", doctor: "Dra. Rosa Valdivia", spec: "Cardiología", shift: "Mañana", time: "Mañana · 08:30 AM", location: "Sede Centro · Cons. 102 (1er piso)", firstFloor: true },
+    { id: "s2", doctor: "Dr. Luis Soto", spec: "Cardiología", shift: "Mañana", time: "Jueves · 10:15 AM", location: "Policlínico San Borja · Cons. 105 (1er piso)", firstFloor: true },
+    { id: "s3", doctor: "Dr. Carlos Paredes", spec: "Pediatría", shift: "Tarde", time: "Mañana · 04:00 PM", location: "Sede Centro · Módulo Infantil 104", firstFloor: true },
+    { id: "s4", doctor: "Dra. Ana Núñez", spec: "Pediatría", shift: "Tarde", time: "Viernes · 05:30 PM", location: "Posta Surco · Cons. 201 (2do piso)", firstFloor: false },
+    { id: "s5", doctor: "Dra. Carmen Quispe", spec: "Medicina Preventiva", shift: "Sábado", time: "Sábado · 09:00 AM", location: "Sede Centro · Cons. 108 (1er piso)", firstFloor: true },
+    { id: "s6", doctor: "Dr. Jorge Mendoza", spec: "Medicina Preventiva", shift: "Mañana", time: "Viernes · 11:00 AM", location: "Policlínico San Borja · Cons. 204", firstFloor: false }
+  ];
+
+  let currentMemberKey = "elena";
+  let selectedCompareIds = ["s1", "s2", "s5"]; // Máximo 3 opciones (Heurística 12)
+  let confirmedSchedule = doctorSchedules[0];
+
+  const familySwitcher = document.getElementById("family-switcher");
+  const filterPatientTime = document.getElementById("filter-patient-time");
+  const filterDoctorSpec = document.getElementById("filter-doctor-spec");
+  const slotsListEl = document.getElementById("doctor-slots-list");
+  const compareTableBody = document.getElementById("compare-table-body");
+  const compareCountBadge = document.getElementById("compare-count-badge");
+  const compareLimitAlert = document.getElementById("compare-limit-alert");
+
+  const renderFamilyProfile = () => {
+    const m = familyMembers[currentMemberKey];
+    document.getElementById("family-avatar-container").innerHTML = m.avatarSvg;
+    document.getElementById("fam-relation").textContent = m.relation;
+    document.getElementById("fam-type").textContent = m.type;
+    document.getElementById("fam-name").textContent = m.name;
+    document.getElementById("fam-dni").textContent = `DNI: ${m.dni}`;
+    document.getElementById("fam-treatment").textContent = m.treatment;
+    document.getElementById("fam-availability").textContent = m.availability;
+
+    // Actualizar textos de IA para el familiar seleccionado
+    document.getElementById("ai-p2-headline").textContent = m.aiHeadline;
+    document.getElementById("ai-p2-summary").textContent = m.aiSummary;
+    document.getElementById("ai-p2-why-text").innerHTML = `<strong>${m.aiWhy}</strong>`;
+
+    updateCarnetPreview();
+  };
+
+  const renderSchedulesAndTable = () => {
+    const member = familyMembers[currentMemberKey];
+    const timeFilter = filterPatientTime.value;
+    const specFilter = filterDoctorSpec.value;
+
+    const filtered = doctorSchedules.filter((item) => {
+      const matchTime = timeFilter === "all" || item.shift === timeFilter;
+      const matchSpec = specFilter === "all" || item.spec === specFilter;
+      return matchTime && matchSpec;
+    });
+
+    slotsListEl.innerHTML = filtered
+      .map((item) => {
+        const isChecked = selectedCompareIds.includes(item.id);
+        return `
+          <div class="slot-pick-card ${isChecked ? "selected" : ""}">
+            <div class="slot-pick-top">
+              <span>${item.doctor}</span>
+              <label>
+                <input type="checkbox" class="compare-checkbox" data-id="${item.id}" ${isChecked ? "checked" : ""}>
+                Comparar
+              </label>
+            </div>
+            <span>${item.spec} · <strong>${item.time}</strong></span>
+            <small>${item.location}</small>
+          </div>
+        `;
+      })
+      .join("");
+
+    // Listeners de selección con restricción de máximo 3 (Heurística 12)
+    document.querySelectorAll(".compare-checkbox").forEach((cb) => {
+      cb.addEventListener("change", () => {
+        const id = cb.dataset.id;
+        if (cb.checked) {
+          if (selectedCompareIds.length >= 3) {
+            cb.checked = false;
+            compareLimitAlert.hidden = false;
+            showToast("⚠️ Máximo 3 horarios en comparación. Desmarca uno primero.");
+            return;
+          }
+          selectedCompareIds.push(id);
+          compareLimitAlert.hidden = true;
+        } else {
+          selectedCompareIds = selectedCompareIds.filter((item) => item !== id);
+          compareLimitAlert.hidden = true;
+        }
+        renderSchedulesAndTable();
+      });
+    });
+
+    compareCountBadge.textContent = `${selectedCompareIds.length} / 3 opciones`;
+
+    // Renderizar filas de comparación
+    const comparedItems = doctorSchedules.filter((s) => selectedCompareIds.includes(s.id));
+    if (comparedItems.length === 0) {
+      compareTableBody.innerHTML = `<tr><td colspan="5">Selecciona hasta 3 turnos arriba para comparar horarios.</td></tr>`;
+      return;
+    }
+
+    compareTableBody.innerHTML = comparedItems
+      .map((item) => {
+        const isPerfectMatch = item.shift === member.prefShift;
+        return `
+          <tr>
+            <td><strong>${item.doctor}</strong><br><small>${item.spec}</small></td>
+            <td>${item.time}</td>
+            <td>
+              <span class="match-pill ${isPerfectMatch ? "match-ok" : "match-warn"}">
+                ${isPerfectMatch ? "✅ Coincide con familiar" : "⚠️ Fuera de franja preferida"}
+              </span>
+            </td>
+            <td>${item.location}</td>
+            <td>
+              <button type="button" class="btn-primary btn-small btn-choose-slot" data-id="${item.id}">
+                Elegir
+              </button>
+            </td>
+          </tr>
+        `;
+      })
+      .join("");
+
+    document.querySelectorAll(".btn-choose-slot").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const chosen = doctorSchedules.find((s) => s.id === btn.dataset.id);
+        if (chosen) {
+          confirmedSchedule = chosen;
+          updateCarnetPreview();
+          showToast(`✅ Horario asignado para ${member.name}: ${chosen.time}`);
+        }
+      });
+    });
+  };
+
+  const updateCarnetPreview = () => {
+    const member = familyMembers[currentMemberKey];
+    const codeNum = currentMemberKey === "elena" ? "01" : currentMemberKey === "mateo" ? "02" : "03";
+    document.getElementById("carnet-code").textContent = `N° FAM-2026-${codeNum}`;
+    document.getElementById("carnet-patient").textContent = `${member.name} (${member.relation} · ${member.type})`;
+    document.getElementById("carnet-doctor").textContent = `${confirmedSchedule.doctor} · ${confirmedSchedule.spec}`;
+    document.getElementById("carnet-datetime").textContent = `${confirmedSchedule.time} (Turno ${confirmedSchedule.shift})`;
+    document.getElementById("carnet-location").textContent = confirmedSchedule.location;
+  };
+
+  familySwitcher.addEventListener("change", () => {
+    currentMemberKey = familySwitcher.value;
+    const member = familyMembers[currentMemberKey];
+    // Preseleccionar turnos relevantes para el nuevo familiar
+    const matching = doctorSchedules.filter((s) => s.spec === member.prefSpec).slice(0, 3);
+    if (matching.length > 0) {
+      selectedCompareIds = matching.map((m) => m.id);
+      confirmedSchedule = matching[0];
+    }
+    filterPatientTime.value = "all";
+    filterDoctorSpec.value = "all";
+    compareLimitAlert.hidden = true;
+    renderFamilyProfile();
+    renderSchedulesAndTable();
+    showToast(`Perfil cambiado a ${member.name} (${member.relation}).`);
+  });
+
+  filterPatientTime.addEventListener("change", renderSchedulesAndTable);
+  filterDoctorSpec.addEventListener("change", renderSchedulesAndTable);
+
+  // --- SIMULACIÓN IA PANTALLA 2: FILTRO ESPECIALIZADO POR TRATAMIENTO ---
+  const aiP2EditPanel = document.getElementById("ai-p2-edit-panel");
+  const aiP2Priority = document.getElementById("ai-p2-priority");
+
+  document.getElementById("btn-ai-p2-edit").addEventListener("click", () => {
+    aiP2EditPanel.hidden = !aiP2EditPanel.hidden;
+  });
+
+  document.getElementById("btn-ai-p2-apply").addEventListener("click", () => {
+    const member = familyMembers[currentMemberKey];
+    const mode = aiP2Priority.value;
+
+    filterDoctorSpec.value = member.prefSpec;
+    filterPatientTime.value = mode === "any-time" ? "all" : member.prefShift;
+
+    let recommended = doctorSchedules.filter((s) => s.spec === member.prefSpec);
+    if (mode === "first-floor") {
+      recommended = recommended.filter((s) => s.firstFloor);
+    }
+    selectedCompareIds = recommended.slice(0, 3).map((s) => s.id);
+    if (recommended[0]) {
+      confirmedSchedule = recommended[0];
+      updateCarnetPreview();
+    }
+    renderSchedulesAndTable();
+    showToast(`✦ Filtro IA aplicado para ${member.name}.`);
+  });
+
+  document.getElementById("btn-ai-p2-reject").addEventListener("click", () => {
+    filterPatientTime.value = "all";
+    filterDoctorSpec.value = "all";
+    aiP2EditPanel.hidden = true;
+    renderSchedulesAndTable();
+    showToast("Filtro IA rechazado. Mostrando todos los horarios.");
+  });
+
+  // --- DESCARGAR CARNÉ DE CITA REAL EN PNG VÍA CANVAS HTML5 ---
+  document.getElementById("btn-download-carnet").addEventListener("click", () => {
+    const member = familyMembers[currentMemberKey];
+    const canvas = document.createElement("canvas");
+    canvas.width = 680;
+    canvas.height = 400;
+    const ctx = canvas.getContext("2d");
+
+    // Fondo 60% celeste claro
+    ctx.fillStyle = "#E6F3FB";
+    ctx.fillRect(0, 0, 680, 400);
+
+    // Marco tarjeta
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(24, 24, 632, 352);
+    ctx.strokeStyle = "#1F4E8C";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(24, 24, 632, 352);
+
+    // Encabezado 30% azul oscuro #1F4E8C
+    ctx.fillStyle = "#1F4E8C";
+    ctx.fillRect(24, 24, 632, 68);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "bold 20px sans-serif";
+    ctx.fillText("RED MUNICIPAL DE SALUD AL DÍA · CARNÉ DE CITA", 44, 65);
+
+    // Franja acento 10% naranja #F28C28
+    ctx.fillStyle = "#F28C28";
+    ctx.fillRect(24, 92, 632, 10);
+
+    // Contenido del carné
+    ctx.fillStyle = "#1F4E8C";
+    ctx.font = "bold 14px sans-serif";
+    ctx.fillText("PACIENTE Y PARENTESCO:", 48, 138);
+    ctx.fillText("ESPECIALISTA ASIGNADO:", 48, 198);
+    ctx.fillText("FECHA Y HORA DE CITA:", 48, 258);
+    ctx.fillText("CENTRO DE SALUD:", 48, 318);
+
+    ctx.fillStyle = "#1A1A1A";
+    ctx.font = "bold 18px sans-serif";
+    ctx.fillText(`${member.name} (${member.relation} · ${member.type})`, 48, 162);
+    ctx.fillText(`${confirmedSchedule.doctor} · ${confirmedSchedule.spec}`, 48, 222);
+    ctx.fillText(`${confirmedSchedule.time} (Turno ${confirmedSchedule.shift})`, 48, 282);
+    ctx.fillText(`${confirmedSchedule.location}`, 48, 342);
+
+    // Código de barras simulado a la derecha
+    ctx.fillStyle = "#1F4E8C";
+    for (let i = 0; i < 18; i++) {
+      const w = i % 3 === 0 ? 4 : 2;
+      ctx.fillRect(540 + i * 5, 130, w, 195);
+    }
+
+    const link = document.createElement("a");
+    link.download = `Carne_Cita_${member.name.replace(/\s+/g, "_")}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+
+    showToast(`📥 Carné de cita descargado para ${member.name}.`);
+  });
+
+  // Inicializar Pantalla 2
+  renderFamilyProfile();
+  renderSchedulesAndTable();
+}
+
+/* ============================================================================
+   4. PANTALLA 3 (pantalla3.html): GUÍA JOVEN + ORIENTADOR DE SÍNTOMAS IA
+   ============================================================================ */
+function initScreen3Youth() {
+  const recommendationsMap = {
+    gastritis: {
+      specialist: "Gastroenterología (o Medicina General de ingreso)",
+      priority: "Consulta programada esta semana",
+      advice: "Evita comidas muy condimentadas, café o ayunos prolongados mientras acudes a consulta."
+    },
+    ansiedad: {
+      specialist: "Psicología / Módulo de Salud Mental Juvenil",
+      priority: "Atención prioritaria confidencial",
+      advice: "No necesitas orden médica previa; puedes reservar directamente con tu DNI."
+    },
+    respiratorio: {
+      specialist: "Medicina General / Neumología",
+      priority: "Evaluación en las próximas 24–48 horas",
+      advice: "Mantente hidratado, usa mascarilla al acudir al centro y no te automediques."
+    },
+    piel: {
+      specialist: "Dermatología",
+      priority: "Consulta programada",
+      advice: "Acude sin maquillaje ni cremas medicadas para una mejor revisión."
+    },
+    deporte: {
+      specialist: "Traumatología / Terapia Física",
+      priority: "Evaluación pronta (o Tópico si hay hinchazón severa)",
+      advice: "Aplica reposo y hielo local envuelto en un paño antes de tu cita."
+    }
+  };
+
+  const centersMap = {
+    centro: "Sede Centro · Av. Arequipa 1240 (a 0.8 km · Lun–Sáb 07:00–20:00)",
+    sanborja: "Policlínico San Borja · Calle 4 #210 (a 1.5 km · Lun–Vie 07:30–19:00)",
+    surco: "Posta Médica Surco · Jr. Caminos 550 (a 2.1 km · Lun–Sáb 07:00–18:00)"
+  };
+
+  const symptomSelect = document.getElementById("ai-symptom-select");
+  const durationSelect = document.getElementById("ai-duration-select");
+  const districtSelect = document.getElementById("ai-district-select");
+  const aiResultBox = document.getElementById("ai-p3-result");
+  const aiOutputCard = document.getElementById("ai-p3-output");
+  const aiWhyText = document.getElementById("ai-p3-why-text");
+
+  const highlightMatches = (category, district) => {
+    document.querySelectorAll(".illness-item").forEach((card) => {
+      card.classList.toggle("highlighted", card.dataset.category === category);
+    });
+    document.querySelectorAll(".center-item").forEach((card) => {
+      card.classList.toggle("highlighted", card.dataset.district === district);
+    });
+  };
+
+  document.getElementById("btn-ai-p3-analyze").addEventListener("click", () => {
+    const symKey = symptomSelect.value;
+    const duration = durationSelect.value;
+    const distKey = districtSelect.value;
+
+    const rec = recommendationsMap[symKey];
+    const centerText = centersMap[distKey];
+
+    aiOutputCard.innerHTML = `
+      <p><strong>Especialista indicado:</strong> ${rec.specialist}</p>
+      <p><strong>Dónde atenderse:</strong> ${centerText}</p>
+      <p><strong>Prioridad (${duration}):</strong> ${rec.priority}</p>
+      <p><strong>Consejo previo:</strong> ${rec.advice}</p>
+    `;
+
+    aiWhyText.innerHTML = `<strong>Criterio IA:</strong> Para un malestar de <em>${duration}</em> en la zona seleccionada, se priorizó <strong>${rec.specialist}</strong> porque atiende sin referencia previa en <strong>${centerText.split("·")[0].trim()}</strong>.`;
+
+    aiResultBox.hidden = false;
+    showToast("✦ Orientación IA lista. Revisa el especialista y centro sugerido.");
+  });
+
+  document.getElementById("btn-ai-p3-accept").addEventListener("click", () => {
+    const symKey = symptomSelect.value;
+    const distKey = districtSelect.value;
+    highlightMatches(symKey, distKey);
+
+    const targetCard = document.querySelector(`.illness-item[data-category="${symKey}"]`);
+    if (targetCard) {
+      targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    showToast("✅ Especialista y centro cercano resaltados abajo.");
+  });
+
+  document.getElementById("btn-ai-p3-edit").addEventListener("click", () => {
+    symptomSelect.focus();
+    showToast("Modifica el síntoma, duración o zona y vuelve a consultar.");
+  });
+
+  document.getElementById("btn-ai-p3-reject").addEventListener("click", () => {
+    aiResultBox.hidden = true;
+    highlightMatches("", "");
+    showToast("Recomendación IA descartada.");
+  });
+}
