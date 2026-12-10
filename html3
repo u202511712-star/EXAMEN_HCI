@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guía Joven | Red Municipal de Salud Comunitaria - Salud Al Día</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="layout-mobile" data-page="pantalla3">
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <div class="mobile-shell">
+    <!-- ENCABEZADO Y MENÚ COMPARTIDO (Heurística 1, 2, 3, 8) -->
+    <header class="site-header">
+      <div class="header-top">
+        <div class="brand">
+          <svg class="brand-logo" width="32" height="32" viewBox="0 0 32 32" role="img" aria-label="Logotipo Salud Al Día">
+            <rect x="2" y="2" width="28" height="28" rx="8" fill="#FFFFFF"/>
+            <path d="M14 8h4v6h6v4h-6v6h-4v-6H8v-4h6V8z" fill="#1F4E8C"/>
+            <circle cx="24" cy="8" r="4" fill="#F28C28"/>
+          </svg>
+          <div>
+            <span class="brand-title">Salud Al Día</span>
+            <span class="brand-subtitle">Red Municipal de Salud Comunitaria</span>
+          </div>
+        </div>
+
+        <div class="utility-controls" aria-label="Controles de navegación y tamaño de texto">
+          <button type="button" id="btn-back" class="util-btn" aria-label="Regresar a la pantalla anterior">← Atrás</button>
+          <div class="font-controls" role="group" aria-label="Tamaño de texto">
+            <button type="button" class="util-btn font-btn" data-scale="0.92" aria-label="Reducir tamaño de texto">A-</button>
+            <button type="button" class="util-btn font-btn active" data-scale="1" aria-label="Tamaño de texto normal">A</button>
+            <button type="button" class="util-btn font-btn" data-scale="1.12" aria-label="Aumentar tamaño de texto">A+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Menú principal idéntico en las 3 pantallas (Heurística 2 y 3) -->
+      <nav class="main-nav" aria-label="Menú principal de segmentos">
+        <a href="index.html" class="nav-link">
+          <span aria-hidden="true">⏱️</span> Cita Rápida
+        </a>
+        <a href="pantalla2.html" class="nav-link">
+          <span aria-hidden="true">👨‍👩‍👧</span> Familia
+        </a>
+        <a href="pantalla3.html" class="nav-link active" aria-current="page">
+          <span aria-hidden="true">🧭</span> Guía Joven
+        </a>
+      </nav>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL MÓVIL: SEGMENTO 3 - JÓVENES INEXPERTOS EN CENTROS DE SALUD -->
+    <main id="main-content" class="main-container">
+      <!-- Bienvenida empática sin tecnicismos (Heurística 1, 2, 9) -->
+      <section class="segment-hero card-secondary" aria-labelledby="youth-hero-title">
+        <div class="section-header-row">
+          <span class="badge-segment">Segmento 3 · Primera Vez</span>
+          <span class="hci-tag hci-tag-light" title="Heurística 2: Lenguaje claro del usuario">H2 · Sin jerga</span>
+        </div>
+        <h1 id="youth-hero-title">¿No sabes a qué doctor ir? Te guiamos</h1>
+        <p>Aprende qué especialista atiende cada malestar común, qué centros municipales tienes cerca y cómo funciona tu primera consulta.</p>
+      </section>
+
+      <!-- INTERFAZ EMERGENTE IA: RECOMENDACIÓN DE SÍNTOMA Y DÓNDE ATENDERSE -->
+      <section class="ai-module" aria-labelledby="ai-p3-title">
+        <div class="ai-header">
+          <div class="ai-title-group">
+            <span class="ai-badge">✦ IA · Simulación</span>
+            <h2 id="ai-p3-title">Orientador de síntomas y sede</h2>
+          </div>
+          <label class="switch-label" for="ai-toggle">
+            <span class="sr-only">Activar o desactivar orientador IA</span>
+            <input type="checkbox" id="ai-toggle" checked>
+            <span class="switch-slider" aria-hidden="true"></span>
+          </label>
+        </div>
+
+        <div id="ai-body" class="ai-body">
+          <p class="helper-text">Elige lo que sientes y tu zona; la IA te dirá qué especialista pedir y a qué centro acudir.</p>
+
+          <div class="form-group">
+            <label for="ai-symptom-select" class="field-label">1. ¿Qué malestar tienes hoy?</label>
+            <select id="ai-symptom-select" class="form-control">
+              <option value="gastritis">Ardor o dolor de estómago después de comer</option>
+              <option value="ansiedad">Estrés intenso, ansiedad o dificultad para dormir</option>
+              <option value="respiratorio">Dolor de garganta, congestión o fiebre leve</option>
+              <option value="piel">Acné inflamado, manchas o picazón en la piel</option>
+              <option value="deporte">Torcedura de tobillo o dolor muscular por deporte</option>
+            </select>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="ai-duration-select" class="field-label">2. ¿Desde cuándo?</label>
+              <select id="ai-duration-select" class="form-control">
+                <option value="1-2 días">1 a 2 días</option>
+                <option value="3-7 días" selected>3 a 7 días</option>
+                <option value="Más de 1 semana">Más de 1 semana</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="ai-district-select" class="field-label">3. Tu zona:</label>
+              <select id="ai-district-select" class="form-control">
+                <option value="centro">Cercado / Centro</option>
+                <option value="sanborja">San Borja</option>
+                <option value="surco">Surco</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="button" id="btn-ai-p3-analyze" class="btn-primary btn-full">
+            Obtener recomendación IA
+          </button>
+
+          <!-- Resultado de la IA (aria-live) -->
+          <div id="ai-p3-result" class="ai-suggestion" hidden aria-live="polite">
+            <div class="ai-suggestion-header">
+              <strong>Orientación sugerida por IA:</strong>
+              <button type="button" class="btn-link btn-ai-why" aria-expanded="false" aria-controls="ai-why-p3">
+                ¿Por qué?
+              </button>
+            </div>
+
+            <div id="ai-why-p3" class="ai-why" hidden>
+              <p id="ai-p3-why-text">
+                <strong>Criterio IA:</strong> Se relacionó la duración de tus síntomas con la especialidad de atención directa (sin requerir orden previa) disponible en el centro municipal más cercano a tu distrito.
+              </p>
+            </div>
+
+            <div id="ai-p3-output" class="ai-output-card"></div>
+
+            <div class="ai-actions">
+              <button type="button" id="btn-ai-p3-accept" class="btn-primary">Ver centro y guía</button>
+              <button type="button" id="btn-ai-p3-edit" class="btn-secondary">Editar</button>
+              <button type="button" id="btn-ai-p3-reject" class="btn-ghost">Rechazar</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="ai-disabled-msg" class="ai-disabled-msg" hidden aria-live="polite">
+          Orientador IA desactivado. Explora libremente las tarjetas de enfermedades y centros abajo.
+        </div>
+      </section>
+
+      <!-- SECCIÓN 1: ENFERMEDADES MÁS COMUNES Y CON QUÉ ESPECIALISTA TRATARSE (Heurística 1, 6, 8) -->
+      <section class="card" aria-labelledby="common-illness-heading">
+        <div class="card-header-bar">
+          <h2 id="common-illness-heading">Enfermedades comunes y su especialista</h2>
+          <span class="hci-tag hci-tag-light" title="Heurística 1: Organización por categorías">H1 · Directorio</span>
+        </div>
+
+        <div class="card-body">
+          <p class="helper-text">Toca una categoría para ver síntomas típicos y el especialista correcto:</p>
+
+          <div class="illness-list" id="illness-directory">
+            <article class="illness-item" data-category="gastritis">
+              <div class="illness-top">
+                <span class="illness-icon" aria-hidden="true">🫃</span>
+                <div>
+                  <h3>Gastritis o acidez estomacal</h3>
+                  <span class="spec-pill">Especialista: Gastroenterología / Med. General</span>
+                </div>
+              </div>
+              <p><strong>Cuándo ir:</strong> Ardor en la boca del estómago, náuseas o pesadez frecuente tras comidas.</p>
+              <p class="illness-tip">💡 <em>Tip:</em> No necesitas orden previa para pasar por Medicina General.</p>
+            </article>
+
+            <article class="illness-item" data-category="ansiedad">
+              <div class="illness-top">
+                <span class="illness-icon" aria-hidden="true">🧠</span>
+                <div>
+                  <h3>Ansiedad, estrés o insomnio</h3>
+                  <span class="spec-pill">Especialista: Psicología / Salud Mental</span>
+                </div>
+              </div>
+              <p><strong>Cuándo ir:</strong> Agotamiento por estudios/trabajo, palpitaciones por nervios o falta de sueño.</p>
+              <p class="illness-tip">💡 <em>Tip:</em> Atención confidencial gratuita con tu DNI en módulos juveniles.</p>
+            </article>
+
+            <article class="illness-item" data-category="respiratorio">
+              <div class="illness-top">
+                <span class="illness-icon" aria-hidden="true">🫁</span>
+                <div>
+                  <h3>Gripe fuerte, faringitis o alergia</h3>
+                  <span class="spec-pill">Especialista: Medicina General / Neumología</span>
+                </div>
+              </div>
+              <p><strong>Cuándo ir:</strong> Fiebre por más de 2 días, dolor al tragar o tos persistente.</p>
+              <p class="illness-tip">💡 <em>Tip:</em> Evita automedicarte antibióticos sin receta médica.</p>
+            </article>
+
+            <article class="illness-item" data-category="piel">
+              <div class="illness-top">
+                <span class="illness-icon" aria-hidden="true">🧴</span>
+                <div>
+                  <h3>Acné severo o dermatitis</h3>
+                  <span class="spec-pill">Especialista: Dermatología</span>
+                </div>
+              </div>
+              <p><strong>Cuándo ir:</strong> Brotes dolorosos, alergias cutáneas o resequedad que no mejora.</p>
+              <p class="illness-tip">💡 <em>Tip:</em> Acude con el rostro limpio y anota qué productos usas.</p>
+            </article>
+
+            <article class="illness-item" data-category="deporte">
+              <div class="illness-top">
+                <span class="illness-icon" aria-hidden="true">🦴</span>
+                <div>
+                  <h3>Esguinces o dolor muscular deportivo</h3>
+                  <span class="spec-pill">Especialista: Traumatología / Terapia Física</span>
+                </div>
+              </div>
+              <p><strong>Cuándo ir:</strong> Hinchazón articular tras entrenar, golpes o dolor lumbar.</p>
+              <p class="illness-tip">💡 <em>Tip:</em> Si no puedes apoyar el pie, acude directo a Tópico de Urgencias.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 2: CENTROS MUNICIPALES CERCANOS (Heurística 6, 8, 11) -->
+      <section class="card" id="nearby-centers-section" aria-labelledby="centers-heading">
+        <div class="card-header-bar">
+          <h2 id="centers-heading">Centros municipales cercanos</h2>
+          <span class="hci-tag hci-tag-light" title="Heurística 8: Información perceptible">H8 · Ubicación</span>
+        </div>
+
+        <div class="card-body">
+          <div class="centers-list" id="centers-list">
+            <article class="center-item" data-district="centro">
+              <div class="center-header">
+                <h3>🏥 Sede Centro · Av. Arequipa 1240</h3>
+                <span class="distance-badge">A 0.8 km</span>
+              </div>
+              <p><strong>Horario:</strong> Lunes a Sábado · 07:00 AM a 08:00 PM</p>
+              <p><strong>Servicios:</strong> Medicina General, Psicología Juvenil, Dermatología y Laboratorio.</p>
+              <a href="index.html" class="btn-secondary btn-small">Reservar aquí →</a>
+            </article>
+
+            <article class="center-item" data-district="sanborja">
+              <div class="center-header">
+                <h3>🏥 Policlínico San Borja · Calle 4 #210</h3>
+                <span class="distance-badge">A 1.5 km</span>
+              </div>
+              <p><strong>Horario:</strong> Lunes a Viernes · 07:30 AM a 07:00 PM</p>
+              <p><strong>Servicios:</strong> Gastroenterología, Traumatología, Odontología y Triaje Rápido.</p>
+              <a href="index.html" class="btn-secondary btn-small">Reservar aquí →</a>
+            </article>
+
+            <article class="center-item" data-district="surco">
+              <div class="center-header">
+                <h3>🏥 Posta Médica Surco · Jr. Caminos 550</h3>
+                <span class="distance-badge">A 2.1 km</span>
+              </div>
+              <p><strong>Horario:</strong> Lunes a Sábado · 07:00 AM a 06:00 PM</p>
+              <p><strong>Servicios:</strong> Medicina General, Salud Mental, Tópico de Urgencias y Vacunas.</p>
+              <a href="index.html" class="btn-secondary btn-small">Reservar aquí →</a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 3: INFORMACIÓN INFORMATIVA PARA TU PRIMERA CONSULTA (Heurística 6 y 9) -->
+      <section class="card" aria-labelledby="info-guide-heading">
+        <div class="card-header-bar">
+          <h2 id="info-guide-heading">Guía rápida: Tu primera vez en el centro</h2>
+          <span class="hci-tag hci-tag-light" title="Heurística 6: Ayuda visible">H6 · Guía</span>
+        </div>
+
+        <div class="card-body">
+          <ol class="guide-steps">
+            <li>
+              <strong>1. Admisión (5 min):</strong> Muestra tu DNI físico o digital en ventanilla o módulo automático 15 minutos antes.
+            </li>
+            <li>
+              <strong>2. Triaje básico (5 min):</strong> Una enfermera medirá tu presión, temperatura, peso y talla antes de pasar con el doctor.
+            </li>
+            <li>
+              <strong>3. Consulta y receta:</strong> Explica tus síntomas sin pena. Si necesitas análisis o medicinas, te darán una orden para farmacia municipal.
+            </li>
+          </ol>
+
+          <div class="alert-box" role="note">
+            <strong>¿Consulta Externa o Urgencias?</strong>
+            <p>Usa <strong>Consulta Externa</strong> para malestares de varios días. Acude directo a <strong>Urgencias</strong> (sin cita) si tienes fiebre mayor a 39 °C, dolor agudo repentino o cortes/golpes fuertes.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL COLAPSABLE: LAS 12 HEURÍSTICAS DE USABILIDAD (OBLIGATORIO) -->
+      <details class="hci-panel">
+        <summary>
+          <span>📋 Principios HCI aplicados (12 Heurísticas)</span>
+          <span class="summary-hint">Ver detalle</span>
+        </summary>
+        <div class="hci-content">
+          <h3>Arquitectura de información</h3>
+          <ol start="1">
+            <li><strong>Organización:</strong> Información dividida en 4 bloques claros: Orientador IA, Enfermedades comunes, Centros cercanos y Guía de primera vez.</li>
+            <li><strong>Etiquetado:</strong> Lenguaje cercano sin tecnicismos médicos innecesarios ("¿Qué malestar tienes hoy?", "Tu primera vez en el centro").</li>
+            <li><strong>Navegación:</strong> Menú superior idéntico con "Guía Joven" resaltado, botón "← Atrás" y enlaces directos a reserva de cita.</li>
+          </ol>
+          <h3>Usabilidad</h3>
+          <ol start="4">
+            <li><strong>Visibilidad del estado del sistema:</strong> Resaltado dinámico del centro y enfermedad recomendada tras ejecutar la orientación IA.</li>
+            <li><strong>Prevención de errores:</strong> Advertencias claras sobre automedicación y diferenciación explícita entre consulta programada y urgencias.</li>
+            <li><strong>Reconocer antes que recordar:</strong> Lista visible de síntomas frecuentes y pasos de admisión-triaje-consulta para no memorizar trámites.</li>
+          </ol>
+          <h3>Diseño inclusivo</h3>
+          <ol start="7">
+            <li><strong>Flexibilidad de uso:</strong> Vista móvil optimizada (420px), control de tamaño de texto (A-/A/A+) y navegación completa por teclado.</li>
+            <li><strong>Información perceptible:</strong> Contraste WCAG AA, íconos descriptivos junto a cada enfermedad/sede, <code>aria-live</code> y <code>lang="es"</code>.</li>
+            <li><strong>Uso simple e intuitivo:</strong> Flujo guiado en 3 selectores cortos con un único botón naranja principal ("Obtener recomendación IA").</li>
+          </ol>
+          <h3>Diseño de interacción</h3>
+          <ol start="10">
+            <li><strong>Feedback:</strong> Mensajes toast al recibir orientación IA, editar criterios o resaltar un centro cercano, con transiciones suaves.</li>
+            <li><strong>Affordance / señalizadores:</strong> Tarjetas estructuradas, enlaces subrayados y botones con sombra y dirección clara ("Reservar aquí →").</li>
+            <li><strong>Restricciones:</strong> Selectores cerrados de síntoma, duración y distrito para evitar búsquedas ambiguas en usuarios sin experiencia.</li>
+          </ol>
+        </div>
+      </details>
+    </main>
+
+    <footer class="site-footer">
+      <p>Red Municipal de Salud Comunitaria · <strong>Salud Al Día</strong> · Guía Juvenil</p>
+      <p><a href="index.html">Cita Rápida</a> · <a href="pantalla2.html">Familia</a> · <a href="pantalla3.html">Guía Joven</a></p>
+    </footer>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
