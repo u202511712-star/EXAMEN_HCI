@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cita Rápida | Red Municipal de Salud Comunitaria - Salud Al Día</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="layout-mobile" data-page="index">
+  <!-- Enlace de salto para navegación por teclado (Heurística 7 y 8) -->
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <div class="mobile-shell">
+    <!-- ENCABEZADO Y MENÚ COMPARTIDO (Heurística 1, 2, 3, 8) -->
+    <header class="site-header">
+      <div class="header-top">
+        <div class="brand">
+          <svg class="brand-logo" width="32" height="32" viewBox="0 0 32 32" role="img" aria-label="Logotipo Salud Al Día">
+            <rect x="2" y="2" width="28" height="28" rx="8" fill="#FFFFFF"/>
+            <path d="M14 8h4v6h6v4h-6v6h-4v-6H8v-4h6V8z" fill="#1F4E8C"/>
+            <circle cx="24" cy="8" r="4" fill="#F28C28"/>
+          </svg>
+          <div>
+            <span class="brand-title">Salud Al Día</span>
+            <span class="brand-subtitle">Red Municipal de Salud Comunitaria</span>
+          </div>
+        </div>
+
+        <!-- Controles de accesibilidad y navegación rápida (Heurística 3 y 7) -->
+        <div class="utility-controls" aria-label="Controles de navegación y tamaño de texto">
+          <button type="button" id="btn-back" class="util-btn" aria-label="Regresar a la pantalla anterior">← Atrás</button>
+          <div class="font-controls" role="group" aria-label="Tamaño de texto">
+            <button type="button" class="util-btn font-btn" data-scale="0.92" aria-label="Reducir tamaño de texto">A-</button>
+            <button type="button" class="util-btn font-btn active" data-scale="1" aria-label="Tamaño de texto normal">A</button>
+            <button type="button" class="util-btn font-btn" data-scale="1.12" aria-label="Aumentar tamaño de texto">A+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Menú principal idéntico en las 3 pantallas (Heurística 2 y 3) -->
+      <nav class="main-nav" aria-label="Menú principal de segmentos">
+        <a href="index.html" class="nav-link active" aria-current="page">
+          <span aria-hidden="true">⏱️</span> Cita Rápida
+        </a>
+        <a href="pantalla2.html" class="nav-link">
+          <span aria-hidden="true">👨‍👩‍👧</span> Familia
+        </a>
+        <a href="pantalla3.html" class="nav-link">
+          <span aria-hidden="true">🧭</span> Guía Joven
+        </a>
+      </nav>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL: SEGMENTO 1 - PERSONAS CON POCO TIEMPO LIBRE -->
+    <main id="main-content" class="main-container">
+      <!-- Banner de contexto del segmento (Heurística 1 y 9) -->
+      <section class="segment-hero card-secondary" aria-labelledby="hero-title">
+        <div class="section-header-row">
+          <span class="badge-segment">Segmento 1 · Express</span>
+          <span class="hci-tag hci-tag-light" title="Heurística 9: Uso simple e intuitivo">H9 · Flujo corto</span>
+        </div>
+        <h1 id="hero-title">Reserva tu cita en menos de 1 minuto</h1>
+        <p>Diseñado para agendas ajustadas: usa voz con IA o completa 3 pasos rápidos con tus datos precargados.</p>
+      </section>
+
+      <!-- INTERFAZ EMERGENTE IA: PLANEAMIENTO DE CITA MEDIANTE VOZ (Heurística 7, 10, 11) -->
+      <section class="ai-module" aria-labelledby="ai-p1-title">
+        <div class="ai-header">
+          <div class="ai-title-group">
+            <span class="ai-badge">✦ IA · Simulación</span>
+            <h2 id="ai-p1-title">Planeamiento por voz inteligente</h2>
+          </div>
+          <label class="switch-label" for="ai-toggle">
+            <span class="sr-only">Activar o desactivar asistente de voz IA</span>
+            <input type="checkbox" id="ai-toggle" checked>
+            <span class="switch-slider" aria-hidden="true"></span>
+          </label>
+        </div>
+
+        <div id="ai-body" class="ai-body">
+          <p class="helper-text">Di o elige una frase rápida y la IA completará especialidad, sede y horario por ti.</p>
+
+          <div class="voice-controls">
+            <button type="button" id="btn-voice-sim" class="btn-secondary btn-full">
+              <span aria-hidden="true">🎙️</span> Simular comando de voz ahora
+            </button>
+            <label for="voice-preset" class="field-label">O selecciona un comando frecuente (H12):</label>
+            <select id="voice-preset" class="form-control">
+              <option value="medicina">“Medicina general mañana a las 08:15 AM en Sede Centro”</option>
+              <option value="odonto">“Odontología el viernes a las 12:45 PM en San Borja”</option>
+              <option value="lab">“Laboratorio clínico mañana a las 07:30 AM en Surco”</option>
+            </select>
+          </div>
+
+          <!-- Transcripción y propuesta dinámica de IA (aria-live) -->
+          <div id="ai-voice-status" class="ai-status-box" aria-live="polite">
+            <p class="voice-transcript" id="voice-transcript">Listo para escuchar tu solicitud rápida.</p>
+          </div>
+
+          <div id="ai-suggestion-box" class="ai-suggestion" hidden>
+            <div class="ai-suggestion-header">
+              <strong>Propuesta detectada por IA:</strong>
+              <button type="button" class="btn-link btn-ai-why" aria-expanded="false" aria-controls="ai-why-p1">
+                ¿Por qué?
+              </button>
+            </div>
+
+            <!-- Explicación transparente de la IA -->
+            <div id="ai-why-p1" class="ai-why" hidden>
+              <p><strong>Criterio IA:</strong> Se identificó tu ventana libre antes/después del horario laboral y se priorizó el centro municipal con menor tiempo de espera (8 min) para esa especialidad.</p>
+            </div>
+
+            <ul class="ai-summary-list" id="ai-proposed-list"></ul>
+
+            <!-- Edición rápida inline de la propuesta IA -->
+            <div id="ai-edit-panel" class="ai-edit-panel" hidden>
+              <label for="ai-edit-time" class="field-label">Cambiar hora sugerida:</label>
+              <select id="ai-edit-time" class="form-control">
+                <option value="07:30 AM">07:30 AM (Turno temprano)</option>
+                <option value="08:15 AM" selected>08:15 AM (Antes de oficina)</option>
+                <option value="12:45 PM">12:45 PM (Hora de almuerzo)</option>
+                <option value="06:15 PM">06:15 PM (Salida laboral)</option>
+              </select>
+            </div>
+
+            <div class="ai-actions">
+              <button type="button" id="btn-ai-accept" class="btn-primary">Aceptar y aplicar</button>
+              <button type="button" id="btn-ai-edit" class="btn-secondary">Editar</button>
+              <button type="button" id="btn-ai-reject" class="btn-ghost">Rechazar</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="ai-disabled-msg" class="ai-disabled-msg" hidden aria-live="polite">
+          Asistente de voz IA desactivado. Activa el interruptor superior para usarlo.
+        </div>
+      </section>
+
+      <!-- INDICADOR DE PROGRESO Y NAVEGACIÓN ENTRE PASOS (Heurística 3, 4) -->
+      <section class="card wizard-card" aria-labelledby="wizard-heading">
+        <div class="card-header-bar">
+          <h2 id="wizard-heading">Reserva paso a paso</h2>
+          <span class="hci-tag hci-tag-light" title="Heurística 4: Visibilidad del estado del sistema">H4 · Estado</span>
+        </div>
+
+        <div class="card-body">
+          <!-- Barra de progreso y pasos clicables para regresar -->
+          <div class="progress-wrapper" aria-live="polite">
+            <div class="progress-meta">
+              <span id="step-status-text">Paso 1 de 3: Elige servicio y sede</span>
+              <span id="step-percent">33%</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuenow="33" aria-valuemin="0" aria-valuemax="100" id="wizard-progressbar">
+              <div class="progress-fill" id="wizard-progress-fill" style="width: 33%;"></div>
+            </div>
+          </div>
+
+          <nav class="stepper-nav" aria-label="Pasos del proceso de reserva">
+            <button type="button" class="step-pill active" data-step="1" aria-current="step">1. Servicio</button>
+            <button type="button" class="step-pill" data-step="2" disabled>2. Horario</button>
+            <button type="button" class="step-pill" data-step="3" disabled>3. Confirmar</button>
+          </nav>
+
+          <!-- FORMULARIO MULTIPASO -->
+          <form id="quick-booking-form" novalidate>
+            <!-- PASO 1: ESPECIALIDAD Y SEDE (Heurística 5, 6, 12) -->
+            <div class="wizard-step" id="step-1">
+              <div class="form-group">
+                <label for="select-specialty" class="field-label">
+                  Especialidad médica <span class="required-mark">*</span>
+                </label>
+                <select id="select-specialty" class="form-control" required>
+                  <option value="Medicina General" selected>Medicina General (Atención rápida 15 min)</option>
+                  <option value="Odontología">Odontología Preventiva</option>
+                  <option value="Laboratorio Clínico">Laboratorio Clínico / Análisis</option>
+                  <option value="Oftalmología">Oftalmología Básica</option>
+                </select>
+                <small class="field-help">Ejemplo: Medicina General para consultas comunes o certificados.</small>
+              </div>
+
+              <div class="form-group">
+                <label for="select-center" class="field-label">
+                  Centro municipal cercano <span class="required-mark">*</span>
+                </label>
+                <select id="select-center" class="form-control" required>
+                  <option value="Sede Centro (Av. Arequipa 1240)" selected>Sede Centro (Av. Arequipa 1240 · Espera: 8 min)</option>
+                  <option value="Policlínico San Borja (Calle 4 #210)">Policlínico San Borja (Calle 4 #210 · Espera: 12 min)</option>
+                  <option value="Posta Médica Surco (Jr. Caminos 550)">Posta Médica Surco (Jr. Caminos 550 · Espera: 5 min)</option>
+                </select>
+                <small class="field-help">Todos los centros cuentan con módulo de atención rápida.</small>
+              </div>
+
+              <!-- Verificador de requisitos previos (Heurística 5: Prevención de errores) -->
+              <div class="alert-box" role="region" aria-label="Verificador de requisitos previos">
+                <div class="alert-header">
+                  <strong>📋 Verificador de requisitos previos (H5)</strong>
+                </div>
+                <p id="req-dynamic-text">Requisito: Presentar DNI físico o digital 10 minutos antes.</p>
+                <label class="checkbox-row" for="check-req">
+                  <input type="checkbox" id="check-req" checked>
+                  <span>Confirmo que cumpliré este requisito el día de mi cita.</span>
+                </label>
+              </div>
+
+              <div class="step-actions">
+                <button type="button" id="btn-to-step-2" class="btn-primary btn-full">
+                  Continuar a horarios →
+                </button>
+              </div>
+            </div>
+
+            <!-- PASO 2: FECHA Y HORA (Heurística 3, 12) -->
+            <div class="wizard-step" id="step-2" hidden>
+              <div class="form-group">
+                <label for="input-date" class="field-label">
+                  Fecha de atención <span class="required-mark">*</span>
+                </label>
+                <input type="date" id="input-date" class="form-control" required>
+                <small class="field-help">Selecciona hoy o una fecha futura disponible (H12).</small>
+              </div>
+
+              <div class="form-group">
+                <span class="field-label" id="slots-group-label">Horarios expresos disponibles (15 min):</span>
+                <div class="slot-grid" role="radiogroup" aria-labelledby="slots-group-label">
+                  <button type="button" class="slot-btn" data-time="07:30 AM" aria-checked="false" role="radio">07:30 AM<br><small>Sin cola</small></button>
+                  <button type="button" class="slot-btn active" data-time="08:15 AM" aria-checked="true" role="radio">08:15 AM<br><small>Recomendado</small></button>
+                  <button type="button" class="slot-btn" data-time="12:45 PM" aria-checked="false" role="radio">12:45 PM<br><small>Almuerzo</small></button>
+                  <button type="button" class="slot-btn" data-time="06:15 PM" aria-checked="false" role="radio">06:15 PM<br><small>Tarde</small></button>
+                </div>
+              </div>
+
+              <div class="step-actions-row">
+                <button type="button" id="btn-back-to-1" class="btn-secondary">← Paso anterior</button>
+                <button type="button" id="btn-to-step-3" class="btn-primary">Revisar y confirmar →</button>
+              </div>
+            </div>
+
+            <!-- PASO 3: DATOS PRECARGADOS Y CONFIRMACIÓN (Heurística 5, 6, 10) -->
+            <div class="wizard-step" id="step-3" hidden>
+              <div class="prefilled-banner">
+                <span>👤 Datos de perfil precargados (H6: Reconocer antes que recordar)</span>
+              </div>
+
+              <div class="form-group">
+                <label for="input-fullname" class="field-label">Paciente titular</label>
+                <input type="text" id="input-fullname" class="form-control" value="Carlos Alberto Mendoza" required>
+                <small class="field-help">Editable si reservas para otra persona.</small>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="input-dni" class="field-label">DNI (8 dígitos)</label>
+                  <input type="text" id="input-dni" class="form-control" value="45892134" maxlength="8" inputmode="numeric" required>
+                  <small class="field-help" id="dni-feedback">Formato válido (8 números).</small>
+                </div>
+                <div class="form-group">
+                  <label for="input-phone" class="field-label">Celular SMS</label>
+                  <input type="tel" id="input-phone" class="form-control" value="987654321" maxlength="9" inputmode="numeric" required>
+                  <small class="field-help" id="phone-feedback">Recibirás recordatorio.</small>
+                </div>
+              </div>
+
+              <!-- Resumen visual de la cita antes de confirmar -->
+              <div class="summary-box" aria-label="Resumen de cita a confirmar">
+                <h3>Resumen de tu reserva</h3>
+                <p><strong>Servicio:</strong> <span id="sum-specialty">Medicina General</span></p>
+                <p><strong>Centro:</strong> <span id="sum-center">Sede Centro (Av. Arequipa 1240)</span></p>
+                <p><strong>Fecha y hora:</strong> <span id="sum-datetime">-</span></p>
+              </div>
+
+              <!-- Alerta de prevención de duplicados (Heurística 5) -->
+              <div id="duplicate-warning" class="alert-box error-alert" hidden role="alert">
+                <strong>⚠️ Ya reservaste esta cita:</strong> Tienes una reserva activa en ese mismo horario y especialidad. Cambia la hora o cancela la anterior.
+              </div>
+
+              <div class="step-actions-row">
+                <button type="button" id="btn-back-to-2" class="btn-secondary">← Cambiar hora</button>
+                <button type="submit" id="btn-confirm-booking" class="btn-primary">Confirmar reserva</button>
+              </div>
+            </div>
+          </form>
+
+          <!-- COMPROBANTE DE CITA CONFIRMADA (Heurística 4 y 10) -->
+          <div id="booking-confirmed-panel" class="confirmed-card" hidden aria-live="polite">
+            <div class="confirmed-badge">✅ Cita Confirmada</div>
+            <h3 id="conf-code">Código: SAL-8421</h3>
+            <p id="conf-details"></p>
+            <div class="step-actions-row">
+              <button type="button" id="btn-modify-booking" class="btn-secondary">Modificar paso</button>
+              <button type="button" id="btn-new-booking" class="btn-primary">Nueva reserva</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL COLAPSABLE: LAS 12 HEURÍSTICAS DE USABILIDAD (OBLIGATORIO) -->
+      <details class="hci-panel">
+        <summary>
+          <span>📋 Principios HCI aplicados (12 Heurísticas)</span>
+          <span class="summary-hint">Ver detalle</span>
+        </summary>
+        <div class="hci-content">
+          <h3>Arquitectura de información</h3>
+          <ol start="1">
+            <li><strong>Organización:</strong> Contenido estructurado en tarjetas lógicas (Asistente IA, Progreso y Formulario de 3 pasos) con jerarquía H1–H3.</li>
+            <li><strong>Etiquetado:</strong> Etiquetas breves y familiares ("Cita Rápida", "Servicio", "Horario", "Confirmar") consistentes en toda la red.</li>
+            <li><strong>Navegación:</strong> Menú superior fijo con página activa resaltada, botón "← Atrás" y pasos clicables para regresar en el flujo.</li>
+          </ol>
+          <h3>Usabilidad</h3>
+          <ol start="4">
+            <li><strong>Visibilidad del estado del sistema:</strong> Barra de progreso porcentual (33%–100%), indicador de paso actual y estado de confirmación.</li>
+            <li><strong>Prevención de errores:</strong> Validación en vivo de DNI/celular, verificador de requisitos previos, botón deshabilitado si faltan datos y alerta de cita duplicada.</li>
+            <li><strong>Reconocer antes que recordar:</strong> Perfil del paciente precargado (nombre, DNI, celular), ejemplos bajo cada campo y horarios visibles.</li>
+          </ol>
+          <h3>Diseño inclusivo</h3>
+          <ol start="7">
+            <li><strong>Flexibilidad de uso:</strong> Diseño móvil centrado (420px), control de tamaño de texto (A-/A/A+), dictado de voz simulado y foco visible por teclado.</li>
+            <li><strong>Información perceptible:</strong> Contraste WCAG AA/AAA, íconos acompañados de texto, atributos <code>aria-label</code>, <code>aria-live</code> y <code>lang="es"</code>.</li>
+            <li><strong>Uso simple e intuitivo:</strong> Una sola acción principal naranja por paso y flujo corto optimizado para usuarios sin tiempo libre.</li>
+          </ol>
+          <h3>Diseño de interacción</h3>
+          <ol start="10">
+            <li><strong>Feedback:</strong> Notificaciones emergentes (toasts) tras cada acción (voz, edición, confirmación o error) con transiciones suaves.</li>
+            <li><strong>Affordance / señalizadores:</strong> Botones con sombra y relieve táctil, enlaces subrayados y bloques de horario seleccionables con borde activo.</li>
+            <li><strong>Restricciones:</strong> Selector de fecha bloqueado a días futuros, franjas horarias predefinidas y límite de dígitos en DNI (8) y celular (9).</li>
+          </ol>
+        </div>
+      </details>
+    </main>
+
+    <!-- PIE DE PÁGINA SEMÁNTICO -->
+    <footer class="site-footer">
+      <p>Red Municipal de Salud Comunitaria · <strong>Salud Al Día</strong></p>
+      <p><a href="index.html">Inicio</a> · <a href="pantalla2.html">Gestión Familiar</a> · <a href="pantalla3.html">Guía Joven</a></p>
+    </footer>
+  </div>
+
+  <!-- Contenedor global de Toasts accesibles (Heurística 10) -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
